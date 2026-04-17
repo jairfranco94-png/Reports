@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía de Evaluación Docente Inteligente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+        .sticky-header { position: sticky; top: 0; z-index: 10; }
+        .loader { border-top-color: #3b82f6; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header con Botón de IA -->
+        <header class="gradient-bg text-white p-8 rounded-3xl shadow-2xl mb-8 flex flex-col md:flex-row justify-between items-center text-center md:text-left relative overflow-hidden">
+            <div class="relative z-10">
+                <h1 class="text-3xl font-bold mb-2">Reporte de Evaluación Docente <span class="text-blue-400">AI</span></h1>
+                <p class="opacity-80">Análisis inteligente de cumplimiento y metas de escalafón.</p>
+                <button onclick="generateGlobalAnalysis()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-full font-semibold flex items-center gap-2 transition-all shadow-lg shadow-blue-500/30">
+                    <i class="fas fa-robot"></i> Analizar con Gemini
+                </button>
+            </div>
+            <div class="mt-6 md:mt-0 flex gap-4 relative z-10">
+                <div class="bg-white/10 p-4 rounded-2xl backdrop-blur-md border border-white/10">
+                    <span class="block text-2xl font-bold">22</span>
+                    <span class="text-xs uppercase tracking-wider opacity-70">Aspirantes</span>
+                </div>
+                <div class="bg-white/10 p-4 rounded-2xl backdrop-blur-md border border-white/10">
+                    <span class="block text-2xl font-bold">3</span>
+                    <span class="text-xs uppercase tracking-wider opacity-70">Categorías</span>
+                </div>
+            </div>
+            <!-- Decoración abstracta -->
+            <div class="absolute -right-20 -top-20 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl"></div>
+        </header>
+
+        <!-- Panel de Resultados de IA (Oculto por defecto) -->
+        <div id="aiPanel" class="hidden mb-8 bg-white border-2 border-blue-100 rounded-3xl p-6 shadow-xl animate-fade-in">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="font-bold text-xl text-slate-800 flex items-center gap-2">
+                    <i class="fas fa-brain text-blue-500"></i> Análisis Estratégico de IA
+                </h3>
+                <button onclick="closeAiPanel()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="aiContent" class="text-slate-600 leading-relaxed space-y-4">
+                <!-- Aquí se carga el contenido de la IA -->
+            </div>
+        </div>
+
+        <!-- Metrics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 card border-l-4 border-l-blue-500">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="p-3 bg-blue-100 text-blue-600 rounded-xl"><i class="fas fa-chalkboard-teacher text-xl"></i></div>
+                    <h3 class="font-semibold text-slate-700">Profesor Asociado</h3>
+                </div>
+                <p class="text-sm text-slate-500 mb-2">Tope Máximo: 320 pts</p>
+                <div class="text-2xl font-bold text-slate-800">10 Aspirantes</div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 card border-l-4 border-l-indigo-500">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="p-3 bg-indigo-100 text-indigo-600 rounded-xl"><i class="fas fa-user-graduate text-xl"></i></div>
+                    <h3 class="font-semibold text-slate-700">Profesor Asistente</h3>
+                </div>
+                <p class="text-sm text-slate-500 mb-2">Tope Máximo: 160 pts</p>
+                <div class="text-2xl font-bold text-slate-800">8 Aspirantes</div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 card border-l-4 border-l-teal-500">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="p-3 bg-teal-100 text-teal-600 rounded-xl"><i class="fas fa-book-reader text-xl"></i></div>
+                    <h3 class="font-semibold text-slate-700">Instructor Asociado</h3>
+                </div>
+                <p class="text-sm text-slate-500 mb-2">Tope Máximo: 110 pts</p>
+                <div class="text-2xl font-bold text-slate-800">4 Aspirantes</div>
+            </div>
+        </div>
+
+        <!-- Full List Table -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden mb-12">
+            <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-lg">Ranking General Completo</h3>
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    <i class="fas fa-sort-amount-down"></i> Ordenado por Categoría
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table id="docentsTable" class="w-full text-left border-collapse">
+                    <thead class="sticky-header bg-slate-100 text-slate-600 text-[11px] uppercase font-bold tracking-wider">
+                        <tr>
+                            <th class="px-6 py-4">Docente</th>
+                            <th class="px-6 py-4">Cargo</th>
+                            <th class="px-6 py-4">Puntaje / Tope</th>
+                            <th class="px-6 py-4">Cumplimiento</th>
+                            <th class="px-6 py-4 text-center">Homologado</th>
+                            <th class="px-6 py-4 text-center">Acción IA</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        <!-- Los datos se inyectan aquí para poder ser procesados por la IA -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer Analysis -->
+        <footer class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-20">
+            <div class="bg-slate-900 text-white p-8 rounded-3xl shadow-xl">
+                <h3 class="font-bold text-lg mb-4 text-blue-400">Distribución de Resultados</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-400">Superan meta (>100%)</span>
+                        <span class="font-bold text-green-400">9.1%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2">
+                        <div class="bg-green-400 h-2 rounded-full" style="width: 9.1%"></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-400">Desempeño Medio (30-60%)</span>
+                        <span class="font-bold text-blue-400">45.4%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2">
+                        <div class="bg-blue-400 h-2 rounded-full" style="width: 45.4%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-blue-50 border border-blue-100 p-8 rounded-3xl">
+                <h3 class="font-bold text-lg mb-2 text-blue-900 italic">"Innovación en Evaluación"</h3>
+                <p class="text-blue-700 text-sm leading-relaxed">
+                    Esta herramienta utiliza inteligencia artificial para homologar puntajes y sugerir trayectorias de crecimiento profesional personalizadas para cada miembro del cuerpo docente.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal de Recomendación de IA -->
+    <div id="recommendationModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl animate-scale-up">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modalTitle" class="font-bold text-2xl text-slate-800">Sugerencias IA</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="modalContent" class="text-slate-600 mb-8 leading-relaxed">
+                <!-- Cargando... -->
+            </div>
+            <button onclick="closeModal()" class="w-full bg-slate-800 text-white py-3 rounded-2xl font-bold hover:bg-slate-700 transition-colors">Entendido</button>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = ""; // La clave se inyecta en el entorno
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'evaluacion-docente';
+
+        const rawData = [
+            { nombre: "Paez Silva Maritza", cargo: "Instructor Asociado", puntaje: 166.9, tope: 110, cumplimiento: 152, homologado: 10.0 },
+            { nombre: "Cortes Acosta Diana Carolina", cargo: "Instructor Asociado", puntaje: 66.5, tope: 110, cumplimiento: 60, homologado: 6.0 },
+            { nombre: "Mogollon Londoño Oscar Leonardo", cargo: "Instructor Asociado", puntaje: 30.5, tope: 110, cumplimiento: 28, homologado: 2.8 },
+            { nombre: "Lizarazo Sanchez Manuel Antonio", cargo: "Instructor Asociado", puntaje: 27.3, tope: 110, cumplimiento: 25, homologado: 2.5 },
+            { nombre: "Leguizamo Serna Luis Ramiro", cargo: "Profesor Asistente", puntaje: 210, tope: 160, cumplimiento: 131, homologado: 10.0 },
+            { nombre: "Chamorro Futinico Julio Cesar", cargo: "Profesor Asistente", puntaje: 77, tope: 160, cumplimiento: 48, homologado: 4.8 },
+            { nombre: "Romero Leon Henry Antonio", cargo: "Profesor Asistente", puntaje: 70, tope: 160, cumplimiento: 44, homologado: 4.4 },
+            { nombre: "Vargas Garcia Pedro Eladio", cargo: "Profesor Asistente", puntaje: 35, tope: 160, cumplimiento: 22, homologado: 2.2 },
+            { nombre: "Orozco Alzate Mauricio", cargo: "Profesor Asistente", puntaje: 12, tope: 160, cumplimiento: 8, homologado: 0.8 },
+            { nombre: "Gallego Torres Adriana Paola", cargo: "Profesor Asistente", puntaje: 0, tope: 160, cumplimiento: 0, homologado: 0.0 },
+            { nombre: "Muñoz Guerrero Luis Fernando", cargo: "Profesor Asistente", puntaje: 0, tope: 160, cumplimiento: 0, homologado: 0.0 },
+            { nombre: "Paez Silva Luis Fernando", cargo: "Profesor Asistente", puntaje: 0, tope: 160, cumplimiento: 0, homologado: 0.0 },
+            { nombre: "Diaz González Freddy Alexander", cargo: "Profesor Asociado", puntaje: 192, tope: 320, cumplimiento: 60, homologado: 6.0 },
+            { nombre: "Oliveros Fortiche Diana Esperanza", cargo: "Profesor Asociado", puntaje: 188.5, tope: 320, cumplimiento: 59, homologado: 5.9 },
+            { nombre: "Sanchez Sanabria Henry Mauricio", cargo: "Profesor Asociado", puntaje: 176, tope: 320, cumplimiento: 55, homologado: 5.5 },
+            { nombre: "Victorino Guzman Jorge Enrique", cargo: "Profesor Asociado", puntaje: 174, tope: 320, cumplimiento: 54, homologado: 5.4 },
+            { nombre: "Gordillo Gordillo Manuel Alfonso", cargo: "Profesor Asociado", puntaje: 136.5, tope: 320, cumplimiento: 43, homologado: 4.3 },
+            { nombre: "Torres Parra Maria Teresa", cargo: "Profesor Asociado", puntaje: 121.5, tope: 320, cumplimiento: 38, homologado: 3.8 },
+            { nombre: "Martinez Lopez Jose Maria", cargo: "Profesor Asociado", puntaje: 48, tope: 320, cumplimiento: 15, homologado: 1.5 },
+            { nombre: "Sánchez Buitrago Jairo José", cargo: "Profesor Asociado", puntaje: 31.5, tope: 320, cumplimiento: 10, homologado: 1.0 },
+            { nombre: "Parra Bautista Jose Felix", cargo: "Profesor Asociado", puntaje: 11, tope: 320, cumplimiento: 3, homologado: 0.3 },
+            { nombre: "Bautista Jose Felix", cargo: "Profesor Asociado", puntaje: 9.5, tope: 320, cumplimiento: 3, homologado: 0.3 }
+        ];
+
+        function renderTable() {
+            const tbody = document.querySelector('#docentsTable tbody');
+            tbody.innerHTML = rawData.map((d, index) => `
+                <tr class="hover:bg-slate-50 transition-colors group">
+                    <td class="px-6 py-4 font-semibold text-slate-700">${d.nombre}</td>
+                    <td class="px-6 py-4 text-slate-500 text-xs">${d.cargo}</td>
+                    <td class="px-6 py-4 text-slate-600 font-mono">${d.puntaje} / ${d.tope}</td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <span class="inline-block px-2 py-1 rounded-lg text-xs font-bold ${d.cumplimiento >= 100 ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'}">
+                                ${d.cumplimiento}%
+                            </span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-center font-bold ${d.homologado >= 6 ? 'text-blue-600' : 'text-slate-400'}">${d.homologado}%</td>
+                    <td class="px-6 py-4 text-center">
+                        <button onclick="analyzeDocent(${index})" class="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-all">
+                            <i class="fas fa-magic"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function callGemini(prompt, systemPrompt = "Eres un consultor experto en gestión académica universitaria.") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (e) {
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                }
+            }
+            throw new Error("No se pudo conectar con la IA.");
+        }
+
+        async function generateGlobalAnalysis() {
+            const panel = document.getElementById('aiPanel');
+            const content = document.getElementById('aiContent');
+            panel.classList.remove('hidden');
+            content.innerHTML = '<div class="flex items-center gap-3 text-blue-500 font-semibold"><div class="loader ease-linear rounded-full border-2 border-t-2 border-gray-200 h-5 w-5"></div> Gemini está analizando los datos...</div>';
+            
+            const prompt = `Analiza estos datos de evaluación docente y genera 3 puntos clave (conclusiones) y una recomendación general para la institución: ${JSON.stringify(rawData)}`;
+            
+            try {
+                const result = await callGemini(prompt, "Analiza los datos y responde en formato de lista HTML limpia (usando <ul> y <li>) en español.");
+                content.innerHTML = result;
+            } catch (error) {
+                content.innerHTML = `<p class="text-red-500">Error: ${error.message}</p>`;
+            }
+        }
+
+        async function analyzeDocent(index) {
+            const docent = rawData[index];
+            const modal = document.getElementById('recommendationModal');
+            const content = document.getElementById('modalContent');
+            const title = document.getElementById('modalTitle');
+            
+            title.innerText = `Análisis: ${docent.nombre}`;
+            modal.classList.remove('hidden');
+            content.innerHTML = '<div class="flex flex-col items-center py-8"><div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mb-4"></div><p>Generando plan personalizado...</p></div>';
+
+            const prompt = `El docente ${docent.nombre} tiene el cargo de ${docent.cargo}. Su puntaje actual es ${docent.puntaje} de un tope de ${docent.tope} (cumplimiento del ${docent.cumplimiento}%). Genera 2 consejos específicos y cortos para mejorar su perfil profesional en español.`;
+
+            try {
+                const result = await callGemini(prompt, "Responde de forma profesional, motivadora y concisa.");
+                content.innerHTML = `<div class="bg-blue-50 p-4 rounded-2xl mb-4 text-blue-900"><strong>Estado:</strong> Cumplimiento del ${docent.cumplimiento}%</div><div class="space-y-4">${result}</div>`;
+            } catch (error) {
+                content.innerHTML = `<p class="text-red-500">Error al obtener recomendaciones.</p>`;
+            }
+        }
+
+        function closeAiPanel() { document.getElementById('aiPanel').classList.add('hidden'); }
+        function closeModal() { document.getElementById('recommendationModal').classList.add('hidden'); }
+        
+        window.onload = renderTable;
+    </script>
+
+    <style>
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        .animate-scale-up { animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    </style>
+
+</body>
+</html>
